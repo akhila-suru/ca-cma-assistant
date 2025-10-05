@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA-CMA Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <!-- Header section -->
+    <div class="header">
+        <!-- 🧑‍💼 Caricature Logo -->
+        <img src="{{ url_for('static', filename='caricature.png') }}" alt="Caricature Logo" class="logo">
+        <h1>Welcome to CA-CMA Assistant</h1>
+    </div>
+
+    <!-- Chat section -->
+    <div class="chat-container">
+        <div id="chat-box" class="chat-box"></div>
+        <textarea id="user-input" placeholder="Type your question..."></textarea>
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        async function sendMessage() {
+            const userMessage = document.getElementById("user-input").value;
+            if (!userMessage.trim()) return;
+
+            const chatBox = document.getElementById("chat-box");
+            chatBox.innerHTML += `<div class="user-msg">${userMessage}</div>`;
+            document.getElementById("user-input").value = "";
+
+            // Send user message to backend route "/ask"
+            const response = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: userMessage })
+            });
+
+            const data = await response.json();
+            chatBox.innerHTML += `<div class="bot-msg">${data.reply}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
